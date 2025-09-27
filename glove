@@ -1,0 +1,43 @@
+#! /bin/sh
+### BEGIN INIT INFO
+# Provides:          glove
+# Required-Start:    $local_fs
+# Required-Stop:     $local_fs
+# Default-Start:     S
+# Default-Stop:      0 6
+# Short-Description: Start the glove morse code reader
+# Description:       This script starts the python glove.py script to read
+#		     GPIO inputs as morse code.
+#                    It is called from the boot, halt and reboot scripts.
+### END INIT INFO
+
+PATH=/sbin:/bin
+. /lib/init/vars.sh
+
+. /lib/lsb/init-functions
+
+do_status () {
+	ps -ef | grep "glove.py" | grep -q -v grep
+	return $?
+}
+
+case "$1" in
+  start|"")
+	/home/nathan/code/pi/glove.py
+	;;
+  stop)
+	/usr/bin/killall -q glove.py
+	;;
+  status)
+	do_status
+	exit $?
+	;;
+  restart|reload|force-reload)
+	echo "Error: argument '$1' not supported" >&2
+	exit 3
+	;;
+  *)
+	echo "Usage: urandom start|stop" >&2
+	exit 3
+	;;
+esac
